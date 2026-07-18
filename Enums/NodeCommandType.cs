@@ -21,6 +21,7 @@ public enum NodeCommandType
     AllocatePort = 7,
     RemovePort = 8,
     ReseedVm = 9,
+    ScanVm = 10,   // targeted CSAM hash check on a held VM
 
     // Node-agent-local — never sent by orchestrator
     UpdateNetwork = 100,
