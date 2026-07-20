@@ -33,4 +33,13 @@ public class CgnatNodeInfo
 
     /// <summary>Last successful WireGuard handshake with the relay.</summary>
     public DateTime? LastHandshake { get; set; }
+
+    /// <summary>
+    /// Per-relay Bearer token (the relay's RelayObligationState.AuthToken) that
+    /// this CGNAT node's NodeAgent presents when registering its system-VM peers
+    /// on the relay's fail-closed add-peer API. A CGNAT node has no local relay
+    /// obligation to read it from, so the orchestrator delivers it here alongside
+    /// the relay endpoint/config. NEVER logged.
+    /// </summary>
+    public string? RelayApiToken { get; set; }
 }
