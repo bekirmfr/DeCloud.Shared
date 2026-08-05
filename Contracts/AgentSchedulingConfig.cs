@@ -18,6 +18,38 @@ public class TierConfiguration
 }
 
 /// <summary>
+/// Interpretation of <see cref="TierConfiguration"/> shared by orchestrator and
+/// node agent. This lives beside the type, not in either project, because both
+/// sides must compute tier cost identically: the orchestrator decides what fits
+/// on a node, the node enforces it via cgroup shares and reports capacity back.
+/// A second implementation drifted once already — the node's copy dropped a
+/// (double) cast, so integer division collapsed Balanced to Burstable and
+/// under-weighted Standard by 20% while the orchestrator scheduled against the
+/// correct values.
+/// </summary>
+public static class TierConfigurationExtensions
+{
+    /// <summary>
+    /// Points required per vCPU for a tier.
+    /// Formula: (MinimumBenchmark / BaselineBenchmark) × (BaselineOvercommit / TierOvercommit)
+    /// </summary>
+    public static double GetPointsPerVCpu(
+        this TierConfiguration tierConfig,
+        int baselineBenchmark,
+        double baselineOvercommitRatio)
+    {
+        if (baselineBenchmark <= 0)
+            throw new ArgumentException("Baseline benchmark must be positive", nameof(baselineBenchmark));
+
+        if (baselineOvercommitRatio <= 0)
+            throw new ArgumentException("Baseline overcommit ratio must be positive", nameof(baselineOvercommitRatio));
+
+        return ((double)tierConfig.MinimumBenchmark / baselineBenchmark) *
+               (baselineOvercommitRatio / tierConfig.CpuOvercommitRatio);
+    }
+}
+
+/// <summary>
 /// Lightweight scheduling configuration pushed from orchestrator → node agent.
 /// Contains only the fields the node agent needs for CPU quota calculations.
 /// The orchestrator's full <c>SchedulingConfig</c> (MongoDB document) stays
