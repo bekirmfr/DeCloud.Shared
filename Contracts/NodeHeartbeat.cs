@@ -22,7 +22,12 @@ public record NodeHeartbeat(
     Dictionary<string, string>? ObligationHealth = null,
     Dictionary<string, int>? SystemTemplateVersions = null,
     string? AgentVersion = null,
-    string? SettingsHash = null
+    string? SettingsHash = null,
+    // When the agent read the VM list in ActiveVms (node clock, UTC). A VM the
+    // node created after this moment cannot be in the list, so the orchestrator
+    // must not treat its absence as "gone". Compared only with other node-clock
+    // times (CommandAcknowledgment.CompletedAt). Null from older agents.
+    DateTime? VmsListedAt = null
 );
 
 /// <summary>
