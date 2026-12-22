@@ -38,5 +38,13 @@ public record NodeHeartbeatResponse(
     /// Informational — the node surfaces these on its dashboard and must NOT start,
     /// stop, or delete them; the orchestrator enforces the hold.
     /// </summary>
-    List<string>? HeldVmIds = null
+    List<string>? HeldVmIds = null,
+    /// <summary>
+    /// This node's key: the orchestrator sends it in X-DeCloud-Agent-Key on every
+    /// call to the node's agent API (and its Caddy on tenant web traffic), and the
+    /// agent accepts network calls only with it. Derived from the node's current
+    /// registration, so it changes when the node registers again. Sent on every
+    /// heartbeat, so a node learns it without registering again.
+    /// </summary>
+    string? AgentKey = null
 );
