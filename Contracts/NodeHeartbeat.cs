@@ -27,7 +27,13 @@ public record NodeHeartbeat(
     // node created after this moment cannot be in the list, so the orchestrator
     // must not treat its absence as "gone". Compared only with other node-clock
     // times (CommandAcknowledgment.CompletedAt). Null from older agents.
-    DateTime? VmsListedAt = null
+    DateTime? VmsListedAt = null,
+    // The agent's HTTPS port for the orchestrator's calls, and its self-signed
+    // certificate (base64 DER). The orchestrator pins exactly this certificate:
+    // it arrives in a heartbeat the node signed in for, so nobody on the path
+    // can swap it. Null from older agents, which still serve plain HTTP.
+    int? AgentTlsPort = null,
+    string? AgentTlsCertificate = null
 );
 
 /// <summary>
