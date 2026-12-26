@@ -67,5 +67,11 @@ public class AgentSchedulingConfig
     public double MaxPerformanceMultiplier { get; set; } = 20.0;
     /// <summary>Per-tier configuration used by node agent for quota enforcement.</summary>
     public Dictionary<QualityTier, TierConfiguration> Tiers { get; set; } = new();
+    /// <summary>
+    /// Memory (MB) that must stay free on the host after a new VM gets its share.
+    /// The scheduler and the node check the same margin. The default is used while
+    /// an older orchestrator doesn't send it.
+    /// </summary>
+    public long MinFreeMemoryMb { get; set; } = 256;
     public DateTime UpdatedAt { get; set; }
 }
