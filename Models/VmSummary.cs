@@ -44,5 +44,8 @@ namespace DeCloud.Shared.Models
         /// See BASE_IMAGE_DESIGN.md §4.5.
         /// </summary>
         public string? BaseImageHash { get; set; }
+
+        /// <summary>See HeartbeatVmInfo.StoppedVersion.</summary>
+        public int? StoppedVersion { get; set; }
     }
 }

@@ -46,5 +46,11 @@ public record NodeHeartbeatResponse(
     /// registration, so it changes when the node registers again. Sent on every
     /// heartbeat, so a node learns it without registering again.
     /// </summary>
-    string? AgentKey = null
+    string? AgentKey = null,
+    /// <summary>
+    /// VMs on this node that are moving to another one. The node copies each of them, also
+    /// one without copies, and once it is shut down makes a last version of its disk
+    /// (<see cref="HeartbeatVmInfo.StoppedVersion"/>). It keeps the VM until told otherwise.
+    /// </summary>
+    List<string>? MovingVmIds = null
 );
