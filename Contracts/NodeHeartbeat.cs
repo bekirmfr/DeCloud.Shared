@@ -97,6 +97,10 @@ public class HeartbeatVmInfo
     /// </summary>
     public string? BaseImageHash { get; set; }
     public DateTime? StartedAt { get; set; }
+    /// <summary>
+    /// Only for a moving VM that is shut down: the version that has its disk as it is now.
+    /// </summary>
+    public int? StoppedVersion { get; set; }
     public List<HeartbeatServiceInfo>? Services { get; set; }
 }
 
