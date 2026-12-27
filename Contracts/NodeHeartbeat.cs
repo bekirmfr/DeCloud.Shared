@@ -49,6 +49,31 @@ public class NodeMetrics
     public double NetworkOutMbps { get; set; }
     public int ActiveVmCount { get; set; }
     public double LoadAverage { get; set; }
+
+    /// <summary>
+    /// Memory that is really free on the host right now, with everything counted
+    /// that runs there, not only VMs. Null from older agents, or if the node
+    /// couldn't read it.
+    /// </summary>
+    public long? HostFreeMemoryBytes { get; set; }
+
+    /// <summary>How long programs on the host wait for CPU, memory and disk. Null
+    /// from older agents and from kernels that don't offer it.</summary>
+    public HostPressure? Pressure { get; set; }
+}
+
+/// <summary>
+/// Linux pressure stall information (/proc/pressure), as the share of the last
+/// minute (0-100). "Some": at least one program had to wait. "Full": every
+/// program that wanted to run had to wait, so nothing got done.
+/// </summary>
+public class HostPressure
+{
+    public double CpuSome { get; set; }
+    public double MemorySome { get; set; }
+    public double MemoryFull { get; set; }
+    public double IoSome { get; set; }
+    public double IoFull { get; set; }
 }
 
 /// <summary>
