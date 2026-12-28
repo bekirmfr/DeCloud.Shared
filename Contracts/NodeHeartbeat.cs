@@ -33,7 +33,11 @@ public record NodeHeartbeat(
     // it arrives in a heartbeat the node signed in for, so nobody on the path
     // can swap it. Null from older agents, which still serve plain HTTP.
     int? AgentTlsPort = null,
-    string? AgentTlsCertificate = null
+    string? AgentTlsCertificate = null,
+    // Roles whose system VM runs an older version than the one the node has
+    // received. The operator updates them while the node is logged out. Null
+    // from older agents.
+    List<string>? SystemVmUpdatesWaiting = null
 );
 
 /// <summary>
