@@ -37,7 +37,10 @@ public record NodeHeartbeat(
     // Roles whose system VM runs an older version than the one the node has
     // received. The operator updates them while the node is logged out. Null
     // from older agents.
-    List<string>? SystemVmUpdatesWaiting = null
+    List<string>? SystemVmUpdatesWaiting = null,
+    // The agent understands a VmSize in a StartVm command. An older one would
+    // start the VM with its old size and say nothing.
+    bool CanChangeVmSize = false
 );
 
 /// <summary>
