@@ -47,5 +47,8 @@ namespace DeCloud.Shared.Models
 
         /// <summary>See HeartbeatVmInfo.StoppedVersion.</summary>
         public int? StoppedVersion { get; set; }
+
+        /// <summary>See HeartbeatVmInfo.Lines.</summary>
+        public Contracts.VmLinesReport? Lines { get; set; }
     }
 }

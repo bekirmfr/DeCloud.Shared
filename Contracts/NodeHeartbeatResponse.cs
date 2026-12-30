@@ -52,5 +52,10 @@ public record NodeHeartbeatResponse(
     /// one without copies, and once it is shut down makes a last version of its disk
     /// (<see cref="HeartbeatVmInfo.StoppedVersion"/>). It keeps the VM until told otherwise.
     /// </summary>
-    List<string>? MovingVmIds = null
+    List<string>? MovingVmIds = null,
+    /// <summary>
+    /// By VM id, the private lines of the VMs on this node. Null from an older orchestrator:
+    /// leave everything as it is.
+    /// </summary>
+    Dictionary<string, VmLines>? VmLines = null
 );

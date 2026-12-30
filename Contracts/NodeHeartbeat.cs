@@ -40,7 +40,9 @@ public record NodeHeartbeat(
     List<string>? SystemVmUpdatesWaiting = null,
     // The agent understands a VmSize in a StartVm command. An older one would
     // start the VM with its old size and say nothing.
-    bool CanChangeVmSize = false
+    bool CanChangeVmSize = false,
+    // The agent sets up private lines between VMs (NodeHeartbeatResponse.VmLines).
+    bool CanConnectVms = false
 );
 
 /// <summary>
@@ -133,6 +135,8 @@ public class HeartbeatVmInfo
     /// Only for a moving VM that is shut down: the version that has its disk as it is now.
     /// </summary>
     public int? StoppedVersion { get; set; }
+    /// <summary>Null for a VM without private lines, and from older agents.</summary>
+    public VmLinesReport? Lines { get; set; }
     public List<HeartbeatServiceInfo>? Services { get; set; }
 }
 
