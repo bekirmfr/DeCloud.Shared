@@ -56,6 +56,9 @@ public sealed class CreateVmPayload
     public string? ManifestRootCid { get; init; }
     public Dictionary<long, string>? ChunkMap { get; init; }
 
+    /// <summary>A new VM whose disk is built from a snapshot, instead of ChunkMap.</summary>
+    public SnapshotSource? Snapshot { get; init; }
+
     // Pipeline inputs (reuse existing Shared types — don't invent parallel ones)
     public List<TemplateArtifact> Artifacts { get; init; } = new();
     public List<VmServiceDefinition> Services { get; init; } = new();
