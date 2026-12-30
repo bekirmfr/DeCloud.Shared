@@ -57,5 +57,10 @@ public record NodeHeartbeatResponse(
     /// By VM id, the private lines of the VMs on this node. Null from an older orchestrator:
     /// leave everything as it is.
     /// </summary>
-    Dictionary<string, VmLines>? VmLines = null
+    Dictionary<string, VmLines>? VmLines = null,
+    /// <summary>
+    /// By VM id, the id of the upgrade that the VM is in. The node fetches what to do once:
+    /// GET /api/nodes/me/vms/{vmId}/upgrade (<see cref="VmUpgradeJob"/>).
+    /// </summary>
+    Dictionary<string, string>? VmUpgrades = null
 );

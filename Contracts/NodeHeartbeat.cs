@@ -45,7 +45,9 @@ public record NodeHeartbeat(
     bool CanConnectVms = false,
     // The agent opens encrypted copies when it builds a VM from them. An older one would
     // write the blocks to the disk as they are.
-    bool CanOpenCopies = false
+    bool CanOpenCopies = false,
+    // The agent brings VMs to a newer version of their template (NodeHeartbeatResponse.VmUpgrades).
+    bool CanUpgradeVms = false
 );
 
 /// <summary>
@@ -140,6 +142,9 @@ public class HeartbeatVmInfo
     public int? StoppedVersion { get; set; }
     /// <summary>Null for a VM without private lines, and from older agents.</summary>
     public VmLinesReport? Lines { get; set; }
+
+    /// <summary>How far the VM's upgrade is. Null while it has none, or nobody has looked yet.</summary>
+    public VmUpgradeReport? Upgrade { get; set; }
     public List<HeartbeatServiceInfo>? Services { get; set; }
 }
 

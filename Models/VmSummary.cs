@@ -50,5 +50,8 @@ namespace DeCloud.Shared.Models
 
         /// <summary>See HeartbeatVmInfo.Lines.</summary>
         public Contracts.VmLinesReport? Lines { get; set; }
+
+        /// <summary>See HeartbeatVmInfo.Upgrade.</summary>
+        public Contracts.VmUpgradeReport? Upgrade { get; set; }
     }
 }
