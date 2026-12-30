@@ -42,7 +42,10 @@ public record NodeHeartbeat(
     // start the VM with its old size and say nothing.
     bool CanChangeVmSize = false,
     // The agent sets up private lines between VMs (NodeHeartbeatResponse.VmLines).
-    bool CanConnectVms = false
+    bool CanConnectVms = false,
+    // The agent opens encrypted copies when it builds a VM from them. An older one would
+    // write the blocks to the disk as they are.
+    bool CanOpenCopies = false
 );
 
 /// <summary>
