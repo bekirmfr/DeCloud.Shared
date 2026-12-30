@@ -1,38 +1,55 @@
-﻿namespace DeCloud.Shared.Models;
+namespace DeCloud.Shared.Models;
 
 /// <summary>
-/// Single source of truth for how addresses are laid out within a relay's /24
-/// mesh subnet (10.20.{S}.0/24): host tunnel IPs and system-VM mesh IPs.
-///
-/// Before this class the octet conventions were hand-copied into three places
-/// (ObligationStateController, NodeRelayConfigProvider, and the orchestrator's
-/// AllocateTunnelIpAsync reservation comments) with no shared definition, so an
-/// edit to one could silently desync the mesh. Every copy now aliases these.
-///
-/// STEP 1 (this change) is a behaviour-preserving consolidation: the values
-/// below are exactly today's. The move to a single pooled allocator with a
-/// top-of-range system-VM reservation (dynamic pool 10.20.{S}.2-.249,
-/// relay-host system VMs .250-.254 with the relay gateway at .254) is a separate
-/// change (step 2) that rewrites this class and AllocateTunnelIpAsync together.
+/// Single source of truth for the addresses behind a relay. A relay with subnet S (an even
+/// number) has 10.20.S.0/23, which is two blocks of 256 addresses:
+/// <code>
+/// 10.20.S.1 - .126        a node, n
+/// 10.20.S.199, .202       the DHT and block store on the relay's own node
+/// 10.20.S.254             the relay
+/// 10.20.(S+1).n           the DHT of node n
+/// 10.20.(S+1).(n + 128)   the block store of node n
+/// </code>
+/// So a node's address decides those of its system VMs, and no two can be the same.
+/// Subnet 0 is the Orchestrator's own. The relay program (system-vms/relay in
+/// DeCloud.Builds) takes no address outside its /23.
 /// </summary>
 public static class RelaySubnetLayout
 {
-    /// <summary>
-    /// CGNAT system-VM offset: a CGNAT node's DHT VM octet = this + host tunnel
-    /// octet (e.g. host .2 -> DHT .232). Removed in step 2 in favour of pooled
-    /// allocation; kept now only to single-source the current behaviour.
-    /// </summary>
-    public const int DhtCgnatOffset = 230;
+    /// <summary>The highest last number of a node, and so the most nodes one relay has room for.</summary>
+    public const int MaxNodes = 126;
 
-    /// <summary>
-    /// CGNAT system-VM offset: a CGNAT node's BlockStore VM octet = this + host
-    /// tunnel octet (e.g. host .2 -> BlockStore .212). Removed in step 2.
-    /// </summary>
-    public const int BlockStoreCgnatOffset = 210;
-
-    /// <summary>Fixed octet for a relay-host's co-located DHT VM (10.20.{S}.199 today).</summary>
+    /// <summary>Last number of the DHT on the relay's own node.</summary>
     public const int DhtRelayNodeOctet = 199;
 
-    /// <summary>Fixed octet for a relay-host's co-located BlockStore VM (10.20.{S}.202 today).</summary>
+    /// <summary>Last number of the block store on the relay's own node.</summary>
     public const int BlockStoreRelayNodeOctet = 202;
+
+    /// <summary>Every subnet that a relay can have.</summary>
+    public static IEnumerable<int> Subnets => Enumerable.Range(1, 127).Select(n => 2 * n);
+
+    public static bool IsSubnet(int subnet) => subnet is >= 2 and <= 254 && subnet % 2 == 0;
+
+    /// <summary>The addresses of a relay, as WireGuard wants them.</summary>
+    public static string Cidr(int subnet) => $"10.20.{subnet}.0/23";
+
+    /// <summary>
+    /// The address of the DHT ("dht") or block store ("blockstore") of the node with this
+    /// address. Null if that is no address of a node.
+    /// </summary>
+    public static string? SystemVmIp(string nodeIp, string role)
+    {
+        var parts = nodeIp.Split('.');
+        if (parts.Length != 4 || parts[0] != "10" || parts[1] != "20" ||
+            !int.TryParse(parts[2], out var subnet) || !IsSubnet(subnet) ||
+            !int.TryParse(parts[3], out var node) || node is < 1 or > MaxNodes)
+            return null;
+
+        return role switch
+        {
+            ObligationRole.Dht => $"10.20.{subnet + 1}.{node}",
+            ObligationRole.BlockStore => $"10.20.{subnet + 1}.{node + 128}",
+            _ => null,
+        };
+    }
 }
