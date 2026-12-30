@@ -52,4 +52,5 @@ public class BlockStoreManifestRequest
     public long TotalBytes { get; set; }
     public bool IsSeeding { get; set; }
     public int ReplicationFactor { get; set; } = 3;
+    public CopyReaders Readers { get; set; }
 }

@@ -1,4 +1,16 @@
+using System.Text.Json.Serialization;
+
 namespace DeCloud.Shared.Contracts;
+
+/// <summary>Who can read the copies of a VM's disk. The node says it with every version.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter))]
+public enum CopyReaders
+{
+    /// <summary>Not encrypted: every node that keeps them.</summary>
+    Holders,
+    Orchestrator,
+    OrchestratorAndOwner,
+}
 
 /// <summary>
 /// Who the key of a VM's copies is to be locked for: public keys for
