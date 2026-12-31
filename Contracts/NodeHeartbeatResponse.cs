@@ -62,5 +62,7 @@ public record NodeHeartbeatResponse(
     /// By VM id, the id of the upgrade that the VM is in. The node fetches what to do once:
     /// GET /api/nodes/me/vms/{vmId}/upgrade (<see cref="VmUpgradeJob"/>).
     /// </summary>
-    Dictionary<string, string>? VmUpgrades = null
+    Dictionary<string, string>? VmUpgrades = null,
+    /// <summary>How to share the node's line. Null from an older orchestrator: leave everything as it is.</summary>
+    NodeNetwork? Network = null
 );
