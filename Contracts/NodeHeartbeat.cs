@@ -71,6 +71,12 @@ public class NodeMetrics
     /// </summary>
     public long? HostFreeMemoryBytes { get; set; }
 
+    /// <summary>
+    /// Disk space that VMs can really still get on this node, whoever uses the rest.
+    /// Null from older agents, or if the node couldn't read it.
+    /// </summary>
+    public long? HostFreeStorageBytes { get; set; }
+
     /// <summary>How long programs on the host wait for CPU, memory and disk. Null
     /// from older agents and from kernels that don't offer it.</summary>
     public HostPressure? Pressure { get; set; }
