@@ -145,8 +145,17 @@ public class HeartbeatVmInfo
 
     /// <summary>How far the VM's upgrade is. Null while it has none, or nobody has looked yet.</summary>
     public VmUpgradeReport? Upgrade { get; set; }
+
+    /// <summary>
+    /// How much of the disk is here while the VM is created from a snapshot or from a copy.
+    /// Null otherwise, and from older agents.
+    /// </summary>
+    public DiskBuildReport? DiskBuild { get; set; }
     public List<HeartbeatServiceInfo>? Services { get; set; }
 }
+
+/// <summary>How many of the disk's blocks (1 MB each) are written, of how many.</summary>
+public sealed record DiskBuildReport(int Done, int Total);
 
 /// <summary>
 /// Per-service readiness status carried inside HeartbeatVmInfo.
