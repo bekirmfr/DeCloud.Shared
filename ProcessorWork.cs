@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.Runtime.CompilerServices;
+using System.Security.Cryptography;
 
 namespace DeCloud.Shared;
 
@@ -32,6 +33,17 @@ public static class ProcessorWork
             before = after;
         }
         return states;
+    }
+
+    /// <summary>
+    /// Stands for these answers: sent first, it stops the clock, and the answers themselves can then
+    /// take their time on a slow line. Nobody can change an answer afterwards.
+    /// </summary>
+    public static byte[] Fingerprint(IEnumerable<byte[]> states)
+    {
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        foreach (var state in states) hash.AppendData(state);
+        return hash.GetHashAndReset();
     }
 
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]

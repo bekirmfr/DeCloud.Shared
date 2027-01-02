@@ -12,5 +12,8 @@ public record ProcessorTestRequest(int Cores);
 public record ProcessorTestStep(
     string TestId, List<byte[]> Starts, int Pieces, int StepsPerPiece, ProcessorSpeed? Result = null);
 
+/// <summary>The round's work is done: <see cref="ProcessorWork.Fingerprint"/> of the answers, which follow.</summary>
+public record ProcessorTestDone(byte[] Fingerprint);
+
 /// <summary>What <see cref="ProcessorWork.Run"/> returned for each start, in the same order.</summary>
 public record ProcessorTestAnswer(List<byte[]> States);
