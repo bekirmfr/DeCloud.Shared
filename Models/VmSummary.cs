@@ -53,5 +53,8 @@ namespace DeCloud.Shared.Models
 
         /// <summary>See HeartbeatVmInfo.Upgrade.</summary>
         public Contracts.VmUpgradeReport? Upgrade { get; set; }
+
+        /// <summary>See HeartbeatVmInfo.DiskBuild.</summary>
+        public Contracts.DiskBuildReport? DiskBuild { get; set; }
     }
 }
