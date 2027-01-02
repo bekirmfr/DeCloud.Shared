@@ -10,9 +10,10 @@ namespace DeCloud.Shared;
 /// and the orchestrator repeats a few pieces. Both sides must calculate exactly the same, so it is here.
 ///
 /// Why it can't be cut short: every step needs the result of the one before. The step's number
-/// goes in too, so the numbers never run in a circle, and nothing can be prepared before the
-/// start is known. Four independent rows of steps run side by side because that is what it takes
-/// to keep one core busy: with one row, a changed program could pass one core off as four.
+/// goes in too, and each round counts from a number that nobody can foresee. So the results never
+/// run in a circle, and those of another round, or prepared ones, are wrong in every piece.
+///
+/// Four independent rows of steps run side by side because that is what it takes to keep one core busy: with one row, a changed program could pass one core off as four.
 /// </summary>
 public static class ProcessorWork
 {
@@ -21,7 +22,7 @@ public static class ProcessorWork
     private const ulong Prime = (1UL << 61) - 1;
 
     /// <summary>All pieces of the work of one start: what each of them ends with, one after the other.</summary>
-    public static byte[] Run(byte[] start, int pieces, int stepsPerPiece, CancellationToken ct = default)
+    public static byte[] Run(byte[] start, int pieces, int stepsPerPiece, CancellationToken ct = default, long firstStep = 0)
     {
         var states = new byte[pieces * StateBytes];
         ReadOnlySpan<byte> before = start;
@@ -29,7 +30,7 @@ public static class ProcessorWork
         {
             ct.ThrowIfCancellationRequested();
             var after = states.AsSpan(i * StateBytes, StateBytes);
-            RunPiece(before, after, i, stepsPerPiece);
+            RunPiece(before, after, i, stepsPerPiece, firstStep);
             before = after;
         }
         return states;
@@ -47,10 +48,10 @@ public static class ProcessorWork
     }
 
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    public static void RunPiece(ReadOnlySpan<byte> before, Span<byte> after, int piece, int steps)
+    public static void RunPiece(ReadOnlySpan<byte> before, Span<byte> after, int piece, int steps, long firstStep = 0)
     {
         ulong a = Read(before, 0), b = Read(before, 1), c = Read(before, 2), d = Read(before, 3);
-        var step = (ulong)piece * (ulong)steps;
+        var step = (ulong)firstStep + (ulong)piece * (ulong)steps;
         for (var end = step + (ulong)steps; step < end; step++)
         {
             a = Next(a, step);
